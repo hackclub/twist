@@ -2,127 +2,113 @@
 
 import Image from "next/image";
 import type React from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ClickLemons } from "~/app/_components/ClickLemons";
 import { FloatingElements } from "~/app/_components/FloatingElements";
 import { TwistGame } from "~/app/_components/TwistGame";
 
-const PRIZES = [
-	{
-		id: "token",
-		effort: "1 hour",
-		emoji: "🏅",
-		badge: "Submission Reward",
-		title: "Custom Metal\nArcade Token",
-		description: "Ship a 1-hour twisted arcade game and earn a precision-engraved metal coin mailed straight to your door.",
-		perks: [
-			"Metal coin- complete with your game logo & name!",
-			"Fully precision laser-engraved",
-			"Delivered worldwide for free, sponsored by Barnav & Hack Club",
-		],
-		activeBg: "bg-lemon-200 border-lemon-300",
-		peekBg: "bg-lemon-100 border-lemon-200",
-	},
-	{
-		id: "steam",
-		effort: "3 hours",
-		emoji: "🎮",
-		badge: "All-out Submission",
-		title: "$15 Steam\nGame",
-		description: "Put in the extra work and ship a 3-hour twisted arcade game and get any game on Steam up to $15, on us!",
-		perks: [
-			"$15 Steam gift card for your choice of any game",
-			"Digital delivery, instant and worldwide",
-			"Fully funded by Hack Club, zero strings attached",
-		],
-		activeBg: "bg-mint-50 border-mint-100",
-		peekBg: "bg-[#e8f5e9] border-[#c8e6c9]",
-	},
-] as const;
+function DraggableLemon() {
+	const [pos, setPos] = useState({ x: 0, y: 0 });
+	const [dragging, setDragging] = useState(false);
+	const start = useRef<{ mx: number; my: number; px: number; py: number } | null>(null);
 
-function PrizeCarousel() {
-	const [active, setActive] = useState(0);
+	const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+		e.currentTarget.setPointerCapture(e.pointerId);
+		setDragging(true);
+		start.current = { mx: e.clientX, my: e.clientY, px: pos.x, py: pos.y };
+	};
+
+	const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+		if (!start.current) return;
+		setPos({
+			x: start.current.px + e.clientX - start.current.mx,
+			y: start.current.py + e.clientY - start.current.my,
+		});
+	};
+
+	const onPointerUp = () => {
+		setDragging(false);
+		start.current = null;
+	};
 
 	return (
+		<div
+			className="relative shrink-0 select-none"
+			style={{
+				width: "clamp(4.6rem, 12vw, 10rem)",
+				height: "clamp(4.6rem, 12vw, 10rem)",
+				marginBottom: "clamp(0.3rem, 1vw, 0.8rem)",
+				transform: `translate(${pos.x}px, ${pos.y}px)`,
+				cursor: dragging ? "grabbing" : "grab",
+				zIndex: dragging ? 50 : "auto",
+				touchAction: "none",
+			}}
+			onPointerCancel={onPointerUp}
+			onPointerDown={onPointerDown}
+			onPointerMove={onPointerMove}
+			onPointerUp={onPointerUp}
+		>
+			<div className="animate-lemon-twist-in relative h-full w-full">
+				<Image
+					alt="Twist logo"
+					className="object-contain drop-shadow-[4px_5px_0px_rgba(230,92,0,0.7)]"
+					fill
+					priority
+					sizes="10rem"
+					src="/twist-ysws-logo.png"
+				/>
+			</div>
+		</div>
+	);
+}
+
+function PrizeCard() {
+	return (
 		<section className="container relative z-10 mx-auto px-4 py-20 md:py-28" id="prize">
-			<div className="mx-auto max-w-5xl">
-				<div className="text-center mb-10">
-					<p className="text-charcoal/30 text-[11px] font-semibold uppercase tracking-[0.2em] mb-3">
-						Prizes
-					</p>
-					<h2 className="font-bold font-fredoka text-charcoal text-3xl md:text-4xl">
-						Pick your reward
-					</h2>
-				</div>
+			<div className="mx-auto max-w-3xl">
+				<div
+					className="rounded-3xl border border-charcoal/[0.08] bg-lemon-100 overflow-hidden"
+					style={{ boxShadow: "0 4px 32px rgba(30,41,59,0.06)" }}
+				>
+					{/* Top strip */}
+					<div className="flex items-center justify-between px-8 pt-8 pb-0">
+						<span className="text-charcoal/35 text-[11px] font-semibold uppercase tracking-[0.18em]">
+							Prize
+						</span>
+						<span className="rounded-full border border-charcoal/10 bg-white/60 px-3 py-1 text-charcoal/45 text-[11px] font-semibold uppercase tracking-widest">
+							3 hours
+						</span>
+					</div>
 
-				{/* Peek carousel */}
-				<div className="flex gap-3 items-stretch h-[420px]">
-					{PRIZES.map((prize, i) => {
-						const isActive = i === active;
-						return (
-							<div
-								key={prize.id}
-								className={`rounded-3xl border overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${isActive
-									? `flex-[4] ${prize.activeBg} cursor-default`
-									: `flex-1 ${prize.peekBg} cursor-pointer`
-									}`}
-								onClick={() => setActive(i)}
-								style={{ boxShadow: isActive ? "0 4px 32px rgba(30,41,59,0.07)" : "none" }}
-							>
-								{isActive ? (
-									<div className="h-full p-7 md:p-10 flex flex-col md:flex-row items-center gap-8">
-										<div className="flex-1 min-w-0">
-											<div className="inline-block rounded-md border border-charcoal/10 bg-white/50 px-3 py-1 font-bold font-fredoka text-charcoal/55 text-xs uppercase mb-4">
-												{prize.badge} · {prize.effort}
-											</div>
-											<h2 className="font-bold font-fredoka text-charcoal text-3xl md:text-4xl leading-tight mb-4 whitespace-pre-line">
-												{prize.title}
-											</h2>
-											<p className="text-charcoal/50 text-sm leading-relaxed mb-6 max-w-sm">
-												{prize.description}
-											</p>
-											<ul className="flex flex-col gap-2.5 text-charcoal/65 text-sm">
-												{prize.perks.map((perk) => (
-													<li className="flex items-start gap-2.5" key={perk}>
-														<span className="text-lime-700 mt-0.5 shrink-0">✓</span>
-														{perk}
-													</li>
-												))}
-											</ul>
-										</div>
-										<div className="shrink-0 flex items-center justify-center">
-											<div className="w-44 h-36 md:w-52 md:h-44 rounded-2xl border-2 border-dashed border-charcoal/15 flex items-center justify-center bg-white/40">
-												<p className="text-charcoal/30 text-xs font-semibold text-center px-4">
-													{prize.id === "token" ? "[ token image ]" : "[ steam card image ]"}
-												</p>
-											</div>
-										</div>
-									</div>
-								) : (
-									<div className="h-full flex flex-col items-center justify-center gap-3 px-3 py-8 opacity-60">
-										<span style={{ fontSize: "2rem" }}>{prize.emoji}</span>
-										<div className="text-center">
-											<p className="font-bold font-fredoka text-charcoal text-sm leading-tight">{prize.effort}</p>
-											<p className="text-charcoal/50 text-[11px] mt-0.5 font-semibold">tap to view</p>
-										</div>
-									</div>
-								)}
-							</div>
-						);
-					})}
-				</div>
+					{/* Body */}
+					<div className="flex flex-col md:flex-row items-center gap-8 p-8">
+						<div className="flex-1 min-w-0">
+							<h2 className="font-bold font-fredoka text-charcoal text-4xl md:text-5xl leading-none mb-3">
+								$15 Steam game
+							</h2>
+							<p className="text-charcoal/50 text-sm leading-relaxed mb-7 max-w-xs">
+								Ship a twisted arcade game and pick any game on Steam up to $15 — fully on us.
+							</p>
+							<ul className="flex flex-col gap-2.5 text-charcoal/60 text-sm">
+								{[
+									"Any game on Steam, your choice",
+									"Instant digital delivery, worldwide",
+									"Funded by Hack Club — no strings attached",
+								].map((perk) => (
+									<li className="flex items-center gap-2.5" key={perk}>
+										<span className="text-lime-600 shrink-0">✓</span>
+										{perk}
+									</li>
+								))}
+							</ul>
+						</div>
 
-				{/* Dot indicators */}
-				<div className="flex justify-center gap-2 mt-5">
-					{PRIZES.map((_, i) => (
-						<button
-							className={`rounded-full transition-all duration-300 ${i === active ? "w-6 h-2 bg-charcoal/35" : "w-2 h-2 bg-charcoal/15 hover:bg-charcoal/25"
-								}`}
-							key={i}
-							onClick={() => setActive(i)}
-							type="button"
-						/>
-					))}
+						<div className="shrink-0 w-48 h-36 md:w-56 md:h-40 rounded-2xl border border-dashed border-charcoal/15 flex items-center justify-center bg-white/50">
+							<p className="text-charcoal/25 text-xs font-semibold text-center px-4">
+								[ steam card image ]
+							</p>
+						</div>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -230,23 +216,7 @@ export default function Home() {
 								>
 									twi
 								</span>
-								<div
-									className="animate-lemon-twist-in relative shrink-0"
-									style={{
-										width: "clamp(4.6rem, 12vw, 10rem)",
-										height: "clamp(4.6rem, 12vw, 10rem)",
-										marginBottom: "clamp(0.3rem, 1vw, 0.8rem)",
-									}}
-								>
-									<Image
-										alt="Twist logo"
-										className="object-contain drop-shadow-[4px_5px_0px_rgba(230,92,0,0.7)]"
-										fill
-										priority
-										sizes="8rem"
-										src="/twist-ysws-logo.png"
-									/>
-								</div>
+								<DraggableLemon />
 								<span
 									className="font-fredoka font-black uppercase leading-none"
 									style={{
@@ -276,12 +246,12 @@ export default function Home() {
 									textShadow: "3px 3px 0px #1E293B",
 								}}
 							>
-								Earn a custom metal token.
+								Earn a $15 Steam game.
 							</span>
 						</h1>
 						<p className="animate-summer-rise text-charcoal/55 text-sm md:text-base leading-relaxed max-w-xs" style={{ animationDelay: "0.28s" }}>
 							Take a classic arcade game, inject one weird rule change, host it
-							on the web and we'll mail you a custom precision-engraved metal coin with your name and remixed game logo!
+							on the web and earn a $15 Steam gift card to spend on any game you want.
 						</p>
 						<div className="animate-summer-rise flex flex-wrap items-center gap-3" style={{ animationDelay: "0.4s" }}>
 							<a
@@ -295,7 +265,7 @@ export default function Home() {
 								className="text-charcoal/40 text-sm font-semibold hover:text-charcoal/70 transition-colors"
 								href="#prize"
 							>
-								See the token →
+								See the prize →
 							</a>
 						</div>
 					</div>
@@ -381,8 +351,8 @@ export default function Home() {
 				</div>
 			</section>
 
-			{/* PRIZE CAROUSEL */}
-			<PrizeCarousel />
+			{/* PRIZE */}
+			<PrizeCard />
 
 			{/* FAQ */}
 			<section className="container relative z-10 mx-auto px-4 pb-24" id="faq">
