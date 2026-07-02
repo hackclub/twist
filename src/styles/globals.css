@@ -1,0 +1,333 @@
+@import "tailwindcss";
+
+@theme {
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+	--font-fredoka: var(--font-fredoka), sans-serif;
+
+	--color-lemon-50: #fffdf0;
+	--color-lemon-100: #fff9c4;
+	--color-lemon-200: #fff59d;
+	--color-lemon-300: #fff176;
+	--color-lemon-400: #ffee58;
+	--color-lemon-500: #ffeb3b;
+	--color-lemon-600: #fdd835;
+	--color-lemon-700: #fbc02d;
+
+	--color-lime-100: #f0f4c3;
+	--color-lime-400: #d4e157;
+	--color-lime-500: #cddc39;
+	--color-lime-600: #c0ca33;
+	--color-lime-700: #afb42b;
+
+	--color-mint-50: #e0f2f1;
+	--color-mint-100: #b2dfdb;
+	--color-mint-500: #009688;
+
+	--color-charcoal: #1e293b;
+	--color-hcred: #ec3750;
+	--color-hcred-dark: #c026d3;
+}
+
+/* Animations */
+@keyframes float {
+	0%,
+	100% {
+		transform: translateY(0px) rotate(0deg);
+	}
+	50% {
+		transform: translateY(-12px) rotate(3deg);
+	}
+}
+
+@keyframes float-reverse {
+	0%,
+	100% {
+		transform: translateY(0px) rotate(0deg);
+	}
+	50% {
+		transform: translateY(-10px) rotate(-3deg);
+	}
+}
+
+@keyframes bubble-rise {
+	0% {
+		transform: translateY(20px) translateX(0) scale(0.8);
+		opacity: 0;
+	}
+	50% {
+		opacity: 0.8;
+	}
+	100% {
+		transform: translateY(-150px) translateX(var(--bubble-drift, 10px))
+			scale(1.2);
+		opacity: 0;
+	}
+}
+
+@keyframes twist-rotate {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes wave-flow {
+	0% {
+		transform: translateX(0);
+	}
+	100% {
+		transform: translateX(-50%);
+	}
+}
+
+@keyframes citrus-spritz {
+	0% {
+		opacity: 0;
+		transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+	}
+	35% {
+		opacity: 1;
+		transform: translate(-50%, -50%) scale(1) rotate(14deg);
+	}
+	100% {
+		opacity: 0;
+		transform: translate(-50%, -50%) scale(1.55) rotate(-8deg);
+	}
+}
+
+@keyframes lemon-pop {
+	0% {
+		opacity: 0;
+		transform: translate(-50%, -50%) rotate(-80deg) scale(0.18);
+	}
+	28% {
+		opacity: 1;
+		transform: translate(-50%, -50%) rotate(var(--lemon-rotate)) scale(0.92);
+	}
+	100% {
+		opacity: 0;
+		transform: translate(
+				calc(-50% + var(--lemon-x)),
+				calc(-50% + var(--lemon-y))
+			)
+			rotate(calc(var(--lemon-rotate) + 170deg)) scale(0.28);
+	}
+}
+
+@keyframes twist-label-pop {
+	0% {
+		opacity: 0;
+		transform: translate(-50%, -50%) rotate(-12deg) scale(0.62);
+	}
+	22% {
+		opacity: 1;
+		transform: translate(-50%, -78%) rotate(-8deg) scale(1);
+	}
+	72% {
+		opacity: 1;
+		transform: translate(-50%, -84%) rotate(5deg) scale(0.96);
+	}
+	100% {
+		opacity: 0;
+		transform: translate(-50%, -108%) rotate(12deg) scale(0.78);
+	}
+}
+
+@keyframes twist-ring-pop {
+	0% {
+		opacity: 0;
+		transform: translate(-50%, -50%) rotate(-90deg) scale(0.22);
+	}
+	26% {
+		opacity: 0.8;
+		transform: translate(-50%, -50%) rotate(45deg) scale(0.78);
+	}
+	100% {
+		opacity: 0;
+		transform: translate(-50%, -50%) rotate(210deg) scale(1.32);
+	}
+}
+
+.animate-float-1 {
+	animation: float 5s ease-in-out infinite;
+}
+
+.animate-float-2 {
+	animation: float-reverse 6s ease-in-out infinite;
+}
+
+.animate-float-3 {
+	animation: float 7s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+	animation: twist-rotate 25s linear infinite;
+}
+
+.animate-spin-normal {
+	animation: twist-rotate 10s linear infinite;
+}
+
+.animate-wave {
+	animation: wave-flow 15s linear infinite;
+}
+
+/* Cartoon UI Utilities */
+.cartoon-border {
+	border: 3px solid #1e293b;
+}
+
+.cartoon-shadow-sm {
+	box-shadow: 3px 3px 0px 0px #1e293b;
+}
+
+.cartoon-shadow {
+	box-shadow: 5px 5px 0px 0px #1e293b;
+}
+
+.cartoon-shadow-lg {
+	box-shadow: 8px 8px 0px 0px #1e293b;
+}
+
+.cartoon-shadow-hover {
+	transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.cartoon-shadow-hover:hover {
+	transform: translate(-3px, -3px);
+	box-shadow:
+		8px 8px 0px 0px #1e293b,
+		0 0 0 5px rgba(255, 235, 59, 0.42),
+		0 0 24px rgba(212, 225, 87, 0.55);
+}
+
+.cartoon-shadow-hover:active {
+	transform: translate(2px, 2px);
+	box-shadow: 3px 3px 0px 0px #1e293b;
+}
+
+.citrus-hover {
+	position: relative;
+	isolation: isolate;
+}
+
+.citrus-hover::after {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: -1;
+	width: min(140%, 12rem);
+	aspect-ratio: 1;
+	pointer-events: none;
+	content: "";
+	background:
+		radial-gradient(circle at 18% 35%, #ffeb3b 0 4px, transparent 5px),
+		radial-gradient(circle at 76% 24%, #d4e157 0 5px, transparent 6px),
+		radial-gradient(circle at 68% 78%, #ffb347 0 4px, transparent 5px),
+		radial-gradient(circle at 32% 72%, #fff176 0 3px, transparent 4px);
+	opacity: 0;
+	transform: translate(-50%, -50%) scale(0.45);
+}
+
+.citrus-hover:hover::after {
+	animation: citrus-spritz 0.55s ease-out;
+}
+
+.citrus-hover:hover {
+	filter: saturate(1.12);
+}
+
+.click-lemon {
+	animation: lemon-pop 0.58s cubic-bezier(0.2, 0.9, 0.24, 1) forwards;
+	animation-delay: var(--lemon-delay);
+	transform-origin: center;
+}
+
+.click-twist-label {
+	color: #1e293b;
+	font-weight: 900;
+	font-size: 0.92rem;
+	font-family: var(--font-fredoka), sans-serif;
+	letter-spacing: 0;
+	text-shadow:
+		1px 1px 0 #fffdf0,
+		2px 2px 0 #ffeb3b;
+	animation: twist-label-pop 0.62s cubic-bezier(0.18, 1.15, 0.24, 1) forwards;
+	white-space: nowrap;
+}
+
+.click-twist-ring {
+	width: 2.75rem;
+	aspect-ratio: 1;
+	border: 3px solid transparent;
+	border-top-color: #ffeb3b;
+	border-right-color: #c0ca33;
+	border-radius: 999px;
+	filter: drop-shadow(1px 2px 0 rgba(30, 41, 59, 0.18));
+	animation: twist-ring-pop 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes summer-pop {
+	0% {
+		opacity: 0;
+		transform: translateY(40px) scale(0.88) rotate(-2deg);
+	}
+	60% {
+		opacity: 1;
+		transform: translateY(-8px) scale(1.03) rotate(1deg);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0) scale(1) rotate(0deg);
+	}
+}
+
+@keyframes summer-rise {
+	from {
+		opacity: 0;
+		transform: translateY(22px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-summer-pop {
+	animation: summer-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-summer-rise {
+	animation: summer-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.citrus-hover:hover::after {
+		animation: none;
+		opacity: 0.28;
+	}
+
+	.click-lemon,
+	.click-twist-label,
+	.click-twist-ring {
+		animation-duration: 0.01ms;
+		opacity: 0;
+	}
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+	width: 12px;
+}
+
+::-webkit-scrollbar-track {
+	background: #fffdf0;
+}
+
+::-webkit-scrollbar-thumb {
+	background-color: #fbc02d;
+	border-radius: 6px;
+	border: 3px solid #fffdf0;
+}
