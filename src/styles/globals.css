@@ -326,6 +326,36 @@
 	animation: summer-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes lemon-scatter-in {
+	0% {
+		opacity: 0;
+		transform: scale(0.08) rotate(-30deg);
+	}
+	60% {
+		opacity: 1;
+		transform: scale(1.18) rotate(5deg);
+	}
+	80% {
+		transform: scale(0.93) rotate(-2deg);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1) rotate(0deg);
+	}
+}
+
+@keyframes lemon-drift {
+	0%, 100% {
+		transform: translateY(0px) rotate(0deg);
+	}
+	40% {
+		transform: translateY(-7px) rotate(2deg);
+	}
+	70% {
+		transform: translateY(-3px) rotate(-1deg);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.citrus-hover:hover::after {
 		animation: none;

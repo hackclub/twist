@@ -6,6 +6,55 @@ import { ClickLemons } from "~/app/_components/ClickLemons";
 import { FloatingElements } from "~/app/_components/FloatingElements";
 import { TwistGame } from "~/app/_components/TwistGame";
 
+const DrawnLemon = ({ size = 52 }: { size?: number }) => (
+	<svg
+		fill="none"
+		height={Math.round(size * 0.78)}
+		viewBox="0 0 64 50"
+		width={size}
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<ellipse cx="34" cy="43" fill="#1E293B" opacity={0.06} rx="18" ry="3.5" />
+		<ellipse cx="32" cy="24" fill="#FFE566" rx="26" ry="19" stroke="#1E293B" strokeLinejoin="round" strokeWidth="2.5" />
+		<path d="M6 24 C3 19 3 13 6 10 C9 14 9 20 6 24Z" fill="#FFE566" stroke="#1E293B" strokeLinejoin="round" strokeWidth="2.2" />
+		<path d="M58 24 C61 19 61 13 58 10 C55 14 55 20 58 24Z" fill="#FFE566" stroke="#1E293B" strokeLinejoin="round" strokeWidth="2.2" />
+		<path d="M26 5 C22 -2 13 -2 12 3 C16 5 22 7 26 5Z" fill="#66BB6A" stroke="#1E293B" strokeLinejoin="round" strokeWidth="1.8" />
+		<path d="M27 5 L30 10" stroke="#1E293B" strokeLinecap="round" strokeWidth="2.2" />
+		<path d="M17 16 C20 11 26 10 31 13" opacity={0.6} stroke="white" strokeLinecap="round" strokeWidth="2" />
+	</svg>
+);
+
+const HERO_LEMONS = [
+	{ id: "hl1", pos: { top: "3%", left: "2%" },       size: 46, rotate: 12,  delay: 0.08, drift: 3.8 },
+	{ id: "hl2", pos: { bottom: "5%", left: "3%" },    size: 54, rotate: -20, delay: 0.22, drift: 4.5 },
+	{ id: "hl3", pos: { bottom: "4%", right: "4%" },   size: 46, rotate: 22,  delay: 0.38, drift: 3.2 },
+	{ id: "hl4", pos: { top: "4%", left: "45%" },      size: 32, rotate: -8,  delay: 0.16, drift: 3.5, mdOnly: true },
+	{ id: "hl5", pos: { top: "62%", left: "2%" },      size: 40, rotate: 34,  delay: 0.3,  drift: 4.2, mdOnly: true },
+	{ id: "hl6", pos: { bottom: "14%", right: "7%" },  size: 36, rotate: -14, delay: 0.48, drift: 5.0, mdOnly: true },
+];
+
+function HeroDecoLemons() {
+	return (
+		<>
+			{HERO_LEMONS.map(({ id, pos, size, rotate, delay, drift, mdOnly }) => (
+				<div
+					className={`pointer-events-none absolute select-none${mdOnly ? " hidden md:block" : ""}`}
+					key={id}
+					style={{ ...pos, rotate: `${rotate}deg` }}
+				>
+					<div
+						style={{
+							animation: `lemon-scatter-in 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}s both, lemon-drift ${drift}s ease-in-out ${delay + 0.65}s infinite`,
+						}}
+					>
+						<DrawnLemon size={size} />
+					</div>
+				</div>
+			))}
+		</>
+	);
+}
+
 function DraggableLemon() {
 	const [pos, setPos] = useState({ x: 0, y: 0 });
 	const [dragging, setDragging] = useState(false);
@@ -19,9 +68,13 @@ function DraggableLemon() {
 
 	const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
 		if (!start.current) return;
+		// Compensate for the -22deg parent rotation so dragging tracks the pointer naturally
+		const a = 22 * (Math.PI / 180);
+		const dx = e.clientX - start.current.mx;
+		const dy = e.clientY - start.current.my;
 		setPos({
-			x: start.current.px + e.clientX - start.current.mx,
-			y: start.current.py + e.clientY - start.current.my,
+			x: start.current.px + dx * Math.cos(a) + dy * Math.sin(a),
+			y: start.current.py - dx * Math.sin(a) + dy * Math.cos(a),
 		});
 	};
 
@@ -32,30 +85,36 @@ function DraggableLemon() {
 
 	return (
 		<div
-			className="relative shrink-0 select-none"
+			className="group relative shrink-0 select-none"
 			style={{
 				width: "clamp(4.6rem, 12vw, 10rem)",
 				height: "clamp(4.6rem, 12vw, 10rem)",
 				marginBottom: "clamp(0.3rem, 1vw, 0.8rem)",
 				transform: `translate(${pos.x}px, ${pos.y}px)`,
 				cursor: dragging ? "grabbing" : "grab",
-				zIndex: dragging ? 50 : "auto",
+				zIndex: dragging ? 9999 : 1,
 				touchAction: "none",
+				filter: dragging ? "drop-shadow(4px 6px 0px #1E293B)" : undefined,
+				transition: dragging ? "none" : "filter 0.2s ease",
 			}}
 			onPointerCancel={onPointerUp}
 			onPointerDown={onPointerDown}
 			onPointerMove={onPointerMove}
 			onPointerUp={onPointerUp}
 		>
+			{/* Entry animation wrapper — kept separate so spin doesn't conflict */}
 			<div className="animate-lemon-twist-in relative h-full w-full">
-				<Image
-					alt="Twist logo"
-					className="object-contain drop-shadow-[4px_5px_0px_rgba(230,92,0,0.7)]"
-					fill
-					priority
-					sizes="10rem"
-					src="/twist-ysws-logo.png"
-				/>
+				{/* Spin wrapper — only active on hover when not dragging */}
+				<div className={`relative h-full w-full ${!dragging ? "group-hover:[animation:spin_0.45s_ease-out]" : ""}`}>
+					<Image
+						alt="Twist logo"
+						className="object-contain drop-shadow-[4px_5px_0px_rgba(230,92,0,0.7)]"
+						fill
+						priority
+						sizes="10rem"
+						src="/twist-ysws-logo.png"
+					/>
+				</div>
 			</div>
 		</div>
 	);
@@ -102,10 +161,14 @@ function PrizeCard() {
 							</ul>
 						</div>
 
-						<div className="shrink-0 w-48 h-36 md:w-56 md:h-40 rounded-2xl border border-dashed border-charcoal/15 flex items-center justify-center bg-white/50">
-							<p className="text-charcoal/25 text-xs font-semibold text-center px-4">
-								[ steam card image ]
-							</p>
+						<div className="shrink-0">
+							<Image
+								src="/steam-cards-stack.png"
+								alt="$15 Steam Gift Card"
+								width={220}
+								height={220}
+								className="w-44 md:w-52 h-auto drop-shadow-xl"
+							/>
 						</div>
 					</div>
 				</div>
@@ -150,20 +213,24 @@ export default function Home() {
 			{/* HERO */}
 			<section className="relative z-10 p-3 md:p-5 lg:p-7">
 				<div
-					className="border border-charcoal/[0.08] rounded-3xl bg-lemon-100 relative overflow-hidden flex flex-col md:flex-row items-center gap-8 md:gap-4 p-6 md:p-10 lg:p-14"
+					className="border border-charcoal/[0.08] rounded-3xl relative flex flex-col md:flex-row items-center gap-8 md:gap-4 p-6 md:p-10 lg:p-14"
 					style={{
-						minHeight: "72vh",
+						minHeight: "85vh",
 						boxShadow: "0 2px 48px rgba(30,41,59,0.05)",
 					}}
 				>
-					{/* Citrus radial wash */}
-					<div
-						className="pointer-events-none absolute inset-0"
-						style={{
-							background:
-								"radial-gradient(ellipse 55% 60% at 28% 55%, rgba(255,235,59,0.10) 0%, transparent 65%)",
-						}}
-					/>
+					{/* Background + decorative layer — overflow-hidden here clips only cosmetic content */}
+					<div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden">
+						<div className="absolute inset-0 bg-lemon-100" />
+						<div
+							className="absolute inset-0"
+							style={{
+								background:
+									"radial-gradient(ellipse 55% 60% at 28% 55%, rgba(255,235,59,0.10) 0%, transparent 65%)",
+							}}
+						/>
+						<HeroDecoLemons />
+					</div>
 
 					{/* Hack Club badge */}
 					<div className="absolute top-5 right-5 z-10">
@@ -193,7 +260,7 @@ export default function Home() {
 									letterSpacing: "0.05em",
 								}}
 							>
-								Sponsored by Barnav &amp; Hack Club
+								Made with 💛 by Barnav @ Hack Club
 							</p>
 							<div className="flex flex-nowrap items-end gap-x-1">
 								<span
@@ -268,17 +335,17 @@ export default function Home() {
 				<div className="flex items-center justify-center gap-6 md:gap-10 rounded-b-3xl border border-t-0 border-charcoal/[0.08] bg-lemon-200/60 px-6 py-3.5">
 					<div className="flex items-center gap-2 text-charcoal/50 text-xs font-semibold uppercase tracking-widest">
 						<span>Questions? Join{" "}
-								<a
-									href="https://slack.hackclub.com"
-									rel="noopener noreferrer"
-									target="_blank"
-									className="text-charcoal/70 underline underline-offset-2 hover:text-charcoal transition-colors"
-								>
-									Slack
-								</a>
-								{" "}and find us in{" "}
-								<span className="inline-block rounded px-1.5 py-0.5 bg-violet-100 text-violet-600 font-bold normal-case tracking-normal">#twist</span>
-							</span>
+							<a
+								href="https://slack.hackclub.com"
+								rel="noopener noreferrer"
+								target="_blank"
+								className="text-charcoal/70 underline underline-offset-2 hover:text-charcoal transition-colors"
+							>
+								Slack
+							</a>
+							{" "}and find us in{" "}
+							<span className="inline-block rounded px-1.5 py-0.5 bg-violet-100 text-violet-600 font-bold normal-case tracking-normal">#twist</span>
+						</span>
 					</div>
 				</div>
 			</div>
