@@ -392,7 +392,7 @@ export function TwistGame() {
 	}, []);
 
 	return (
-		<div className="cartoon-border cartoon-shadow-lg w-full max-w-3xl rounded-2xl bg-charcoal p-3">
+		<div className="cartoon-border cartoon-shadow-lg mx-auto w-full max-w-3xl rounded-2xl bg-charcoal p-3">
 			<div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#101827]" style={{ border: "3px solid #fff176" }}>
 				<canvas
 					ref={canvasRef}

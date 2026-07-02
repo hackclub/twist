@@ -7,6 +7,128 @@ import { ClickLemons } from "~/app/_components/ClickLemons";
 import { FloatingElements } from "~/app/_components/FloatingElements";
 import { TwistGame } from "~/app/_components/TwistGame";
 
+const PRIZES = [
+	{
+		id: "token",
+		effort: "1 hour",
+		emoji: "🏅",
+		badge: "Submission Reward",
+		title: "Custom Metal\nArcade Token",
+		description: "Ship a 1-hour twisted arcade game and earn a precision-engraved metal coin mailed straight to your door.",
+		perks: [
+			"Metal coin- complete with your game logo & name!",
+			"Fully precision laser-engraved",
+			"Delivered worldwide for free, sponsored by Barnav & Hack Club",
+		],
+		activeBg: "bg-lemon-200 border-lemon-300",
+		peekBg: "bg-lemon-100 border-lemon-200",
+	},
+	{
+		id: "steam",
+		effort: "3 hours",
+		emoji: "🎮",
+		badge: "All-out Submission",
+		title: "$15 Steam\nGame",
+		description: "Put in the extra work and ship a 3-hour twisted arcade game and get any game on Steam up to $15, on us!",
+		perks: [
+			"$15 Steam gift card for your choice of any game",
+			"Digital delivery, instant and worldwide",
+			"Fully funded by Hack Club, zero strings attached",
+		],
+		activeBg: "bg-mint-50 border-mint-100",
+		peekBg: "bg-[#e8f5e9] border-[#c8e6c9]",
+	},
+] as const;
+
+function PrizeCarousel() {
+	const [active, setActive] = useState(0);
+
+	return (
+		<section className="container relative z-10 mx-auto px-4 py-20 md:py-28" id="prize">
+			<div className="mx-auto max-w-5xl">
+				<div className="text-center mb-10">
+					<p className="text-charcoal/30 text-[11px] font-semibold uppercase tracking-[0.2em] mb-3">
+						Prizes
+					</p>
+					<h2 className="font-bold font-fredoka text-charcoal text-3xl md:text-4xl">
+						Pick your reward
+					</h2>
+				</div>
+
+				{/* Peek carousel */}
+				<div className="flex gap-3 items-stretch h-[420px]">
+					{PRIZES.map((prize, i) => {
+						const isActive = i === active;
+						return (
+							<div
+								key={prize.id}
+								className={`rounded-3xl border overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] ${isActive
+									? `flex-[4] ${prize.activeBg} cursor-default`
+									: `flex-1 ${prize.peekBg} cursor-pointer`
+									}`}
+								onClick={() => setActive(i)}
+								style={{ boxShadow: isActive ? "0 4px 32px rgba(30,41,59,0.07)" : "none" }}
+							>
+								{isActive ? (
+									<div className="h-full p-7 md:p-10 flex flex-col md:flex-row items-center gap-8">
+										<div className="flex-1 min-w-0">
+											<div className="inline-block rounded-md border border-charcoal/10 bg-white/50 px-3 py-1 font-bold font-fredoka text-charcoal/55 text-xs uppercase mb-4">
+												{prize.badge} · {prize.effort}
+											</div>
+											<h2 className="font-bold font-fredoka text-charcoal text-3xl md:text-4xl leading-tight mb-4 whitespace-pre-line">
+												{prize.title}
+											</h2>
+											<p className="text-charcoal/50 text-sm leading-relaxed mb-6 max-w-sm">
+												{prize.description}
+											</p>
+											<ul className="flex flex-col gap-2.5 text-charcoal/65 text-sm">
+												{prize.perks.map((perk) => (
+													<li className="flex items-start gap-2.5" key={perk}>
+														<span className="text-lime-700 mt-0.5 shrink-0">✓</span>
+														{perk}
+													</li>
+												))}
+											</ul>
+										</div>
+										<div className="shrink-0 flex items-center justify-center">
+											<div className="w-44 h-36 md:w-52 md:h-44 rounded-2xl border-2 border-dashed border-charcoal/15 flex items-center justify-center bg-white/40">
+												<p className="text-charcoal/30 text-xs font-semibold text-center px-4">
+													{prize.id === "token" ? "[ token image ]" : "[ steam card image ]"}
+												</p>
+											</div>
+										</div>
+									</div>
+								) : (
+									<div className="h-full flex flex-col items-center justify-center gap-3 px-3 py-8 opacity-60">
+										<span style={{ fontSize: "2rem" }}>{prize.emoji}</span>
+										<div className="text-center">
+											<p className="font-bold font-fredoka text-charcoal text-sm leading-tight">{prize.effort}</p>
+											<p className="text-charcoal/50 text-[11px] mt-0.5 font-semibold">tap to view</p>
+										</div>
+									</div>
+								)}
+							</div>
+						);
+					})}
+				</div>
+
+				{/* Dot indicators */}
+				<div className="flex justify-center gap-2 mt-5">
+					{PRIZES.map((_, i) => (
+						<button
+							className={`rounded-full transition-all duration-300 ${i === active ? "w-6 h-2 bg-charcoal/35" : "w-2 h-2 bg-charcoal/15 hover:bg-charcoal/25"
+								}`}
+							key={i}
+							onClick={() => setActive(i)}
+							type="button"
+						/>
+					))}
+				</div>
+			</div>
+		</section>
+	);
+}
+
 function FAQItem({ question, answer }: { question: string; answer: string }) {
 	const [isOpen, setIsOpen] = useState(false);
 	return (
@@ -83,7 +205,7 @@ export default function Home() {
 					<div className="relative flex-1 flex items-center justify-center py-10 md:py-0">
 						<div
 							className="animate-summer-pop flex flex-col"
-							style={{ transform: "rotate(-22deg)" }}
+							style={{ transform: "rotate(-22deg) translateY(-6%)" }}
 						>
 							<p
 								className="font-black font-fredoka uppercase mb-2"
@@ -109,7 +231,7 @@ export default function Home() {
 									twi
 								</span>
 								<div
-									className="relative shrink-0"
+									className="animate-lemon-twist-in relative shrink-0"
 									style={{
 										width: "clamp(4.6rem, 12vw, 10rem)",
 										height: "clamp(4.6rem, 12vw, 10rem)",
@@ -247,65 +369,20 @@ export default function Home() {
 				<div className="container mx-auto px-4">
 					<div className="mx-auto max-w-4xl">
 						<div className="text-center mb-10">
-							<p className="text-charcoal/30 text-[11px] font-semibold uppercase tracking-[0.2em] mb-3">
-								Twist Simulator
-							</p>
 							<h2 className="font-bold font-fredoka text-charcoal text-3xl md:text-4xl">
 								Test Drive a Twist
 							</h2>
 						</div>
 						<TwistGame />
+						<p className="mt-5 text-center text-charcoal/45 text-sm">
+							Any one of these twists counts as a submission. Pick one like this and build it, or make your own!
+						</p>
 					</div>
 				</div>
 			</section>
 
-			{/* PRIZE */}
-			<section className="container relative z-10 mx-auto px-4 py-20 md:py-28" id="prize">
-				<div
-					className="border border-charcoal/[0.08] rounded-3xl bg-lemon-100 mx-auto max-w-5xl p-8 md:p-14 flex flex-col md:flex-row items-center gap-10 md:gap-16"
-					style={{ boxShadow: "0 2px 40px rgba(30,41,59,0.04)" }}
-				>
-					<div className="flex-1">
-						<div className="inline-block rounded-md border border-lemon-300 bg-lemon-100 px-3 py-1 font-bold font-fredoka text-lemon-700 text-xs uppercase mb-5">
-							The Bounty 🏆
-						</div>
-						<h2 className="font-bold font-fredoka text-charcoal text-3xl md:text-4xl leading-tight mb-5">
-							Custom Metal
-							<br />
-							Arcade Token
-						</h2>
-						<p className="text-charcoal/50 text-sm leading-relaxed mb-7 max-w-sm">
-							Not cheap plastic. Heavy, precision metal coins custom-manufactured
-							for every teenager who ships a twisted arcade game.
-						</p>
-						<ul className="flex flex-col gap-3 text-charcoal/65 text-sm">
-							{[
-								"Heavy-weight metallic coin — brass & nickel finish",
-								"Precision laser-engraved with your game name and pixel-art logo",
-								"Housed in a Retro Twist velvet collectible coin pocket",
-								"Delivered worldwide for free, fully sponsored by Hack Club",
-							].map((item) => (
-								<li className="flex items-start gap-2.5" key={item}>
-									<span className="text-lime-700 mt-0.5 shrink-0">✓</span>
-									{item}
-								</li>
-							))}
-						</ul>
-					</div>
-					<div className="relative h-56 w-56 md:h-72 md:w-72 shrink-0 flex items-center justify-center">
-						<Image
-							alt="Custom Metal Arcade Token"
-							className="object-contain hover:scale-105 hover:rotate-3 transition-all duration-500"
-							fill
-							sizes="(max-width: 768px) 224px, 288px"
-							src="/arcade_token.png"
-							style={{
-								filter: "drop-shadow(4px 8px 0px rgba(30,41,59,0.18))",
-							}}
-						/>
-					</div>
-				</div>
-			</section>
+			{/* PRIZE CAROUSEL */}
+			<PrizeCarousel />
 
 			{/* FAQ */}
 			<section className="container relative z-10 mx-auto px-4 pb-24" id="faq">
