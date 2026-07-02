@@ -247,7 +247,7 @@ export default function Home() {
 						<div className="animate-summer-rise flex flex-wrap items-center gap-3" style={{ animationDelay: "0.4s" }}>
 							<a
 								className="citrus-hover rounded-full bg-lemon-500 border border-charcoal/20 px-6 py-3 font-bold font-fredoka text-charcoal text-sm md:text-base transition-all hover:bg-lemon-400 active:scale-95"
-								href="#simulator"
+								href="#submit"
 								style={{ boxShadow: "3px 3px 0px rgba(30,41,59,0.12)" }}
 							>
 								Submit your build
@@ -267,7 +267,18 @@ export default function Home() {
 			<div className="relative z-10 w-full px-3 md:px-5 lg:px-7 -mt-3">
 				<div className="flex items-center justify-center gap-6 md:gap-10 rounded-b-3xl border border-t-0 border-charcoal/[0.08] bg-lemon-200/60 px-6 py-3.5">
 					<div className="flex items-center gap-2 text-charcoal/50 text-xs font-semibold uppercase tracking-widest">
-						<span>take a game, twist it, and get a metal-cut arcade token to boot!</span>
+						<span>Questions? Join{" "}
+								<a
+									href="https://slack.hackclub.com"
+									rel="noopener noreferrer"
+									target="_blank"
+									className="text-charcoal/70 underline underline-offset-2 hover:text-charcoal transition-colors"
+								>
+									Slack
+								</a>
+								{" "}and find us in{" "}
+								<span className="inline-block rounded px-1.5 py-0.5 bg-violet-100 text-violet-600 font-bold normal-case tracking-normal">#twist</span>
+							</span>
 					</div>
 				</div>
 			</div>
@@ -382,7 +393,7 @@ export default function Home() {
 			</section>
 
 			{/* SUBMIT CTA */}
-			<section className="container relative z-10 mx-auto px-4 pb-20">
+			<section id="submit" className="container relative z-10 mx-auto px-4 pb-20">
 				<div
 					className="border border-lemon-300 rounded-3xl mx-auto max-w-lg p-8 md:p-12 text-center bg-lemon-400"
 					style={{ boxShadow: "4px 4px 0px rgba(30,41,59,0.10)" }}
