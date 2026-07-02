@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import type React from "react";
 import { useRef, useState } from "react";
 import { ClickLemons } from "~/app/_components/ClickLemons";
 import { FloatingElements } from "~/app/_components/FloatingElements";
@@ -143,14 +142,6 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 }
 
 export default function Home() {
-	const [shippedEmail, setShippedEmail] = useState("");
-	const [submittedForm, setSubmittedForm] = useState(false);
-
-	const handleFormSubmit = (e: React.FormEvent) => {
-		e.preventDefault();
-		if (shippedEmail) setSubmittedForm(true);
-	};
-
 	return (
 		<div className="relative min-h-screen bg-[#FFFDF0] text-charcoal overflow-x-hidden font-fredoka selection:bg-lemon-500 selection:text-charcoal">
 			<ClickLemons />
@@ -390,7 +381,7 @@ export default function Home() {
 				</div>
 			</section>
 
-			{/* SUBMIT FORM */}
+			{/* SUBMIT CTA */}
 			<section className="container relative z-10 mx-auto px-4 pb-20">
 				<div
 					className="border border-lemon-300 rounded-3xl mx-auto max-w-lg p-8 md:p-12 text-center bg-lemon-400"
@@ -400,33 +391,16 @@ export default function Home() {
 						Ready to Twist?
 					</h3>
 					<p className="text-charcoal/60 text-sm mb-8">
-						Get alerts when signups open and receive game starter templates in your inbox.
+						Ship your twisted arcade game and claim your $15 Steam gift card.
 					</p>
-					{submittedForm ? (
-						<div className="rounded-xl border border-charcoal/20 bg-white/70 p-4 font-bold font-fredoka text-charcoal">
-							🎉 You're on the list! Get ready to code.
-						</div>
-					) : (
-						<form
-							className="flex flex-col sm:flex-row gap-2 justify-center"
-							onSubmit={handleFormSubmit}
-						>
-							<input
-								className="w-full rounded-full border border-charcoal/20 bg-white px-4 py-2.5 text-sm text-charcoal placeholder:text-charcoal/35 outline-none focus:border-charcoal/40 transition-colors sm:max-w-[240px]"
-								onChange={(e) => setShippedEmail(e.target.value)}
-								placeholder="Enter your email"
-								required
-								type="email"
-								value={shippedEmail}
-							/>
-							<button
-								className="whitespace-nowrap rounded-full border border-charcoal bg-charcoal px-6 py-2.5 font-bold font-fredoka text-sm text-white hover:bg-charcoal/80 transition-all active:scale-95"
-								type="submit"
-							>
-								Keep Me Updated
-							</button>
-						</form>
-					)}
+					<a
+						className="inline-block rounded-full border border-charcoal bg-charcoal px-8 py-3 font-bold font-fredoka text-base text-white hover:bg-charcoal/80 transition-all active:scale-95"
+						href="https://forms.hackclub.com/t/czQyRgcKocus"
+						rel="noopener noreferrer"
+						target="_blank"
+					>
+						Submit Your Build
+					</a>
 				</div>
 			</section>
 
