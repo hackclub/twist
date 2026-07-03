@@ -120,7 +120,31 @@ function DraggableLemon() {
 	);
 }
 
+const prizes = [
+	{
+		hours: "1 hour",
+		amount: "$5",
+		title: "$5 Steam game",
+		description: "Ship a twisted arcade game in just 1 hour and pick any game on Steam up to $5 — fully on us.",
+	},
+	{
+		hours: "3 hours",
+		amount: "$15",
+		title: "$15 Steam game",
+		description: "Ship a twisted arcade game and pick any game on Steam up to $15 — fully on us.",
+	},
+	{
+		hours: "10 hours",
+		amount: "$50",
+		title: "$50 Steam game",
+		description: "Go all-in for 10 hours and pick any game on Steam up to $50 — fully on us.",
+	},
+];
+
 function PrizeCard() {
+	const [activeIndex, setActiveIndex] = useState(1);
+	const prize = prizes[activeIndex]!;
+
 	return (
 		<section className="container relative z-10 mx-auto px-4 py-20 md:py-28" id="prize">
 			<div className="mx-auto max-w-3xl">
@@ -133,19 +157,32 @@ function PrizeCard() {
 						<span className="text-charcoal/35 text-[11px] font-semibold uppercase tracking-[0.18em]">
 							Prize
 						</span>
-						<span className="rounded-full border border-charcoal/10 bg-white/60 px-3 py-1 text-charcoal/45 text-[11px] font-semibold uppercase tracking-widest">
-							3 hours
-						</span>
+						<div className="flex items-center gap-2">
+							{prizes.map((p, i) => (
+								<button
+									key={p.hours}
+									type="button"
+									onClick={() => setActiveIndex(i)}
+									className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-widest transition-colors ${
+										i === activeIndex
+											? "border-charcoal/20 bg-charcoal text-lemon-100"
+											: "border-charcoal/10 bg-white/60 text-charcoal/45 hover:bg-white/90"
+									}`}
+								>
+									{p.hours}
+								</button>
+							))}
+						</div>
 					</div>
 
 					{/* Body */}
 					<div className="flex flex-col md:flex-row items-center gap-8 p-8">
 						<div className="flex-1 min-w-0">
 							<h2 className="font-bold font-fredoka text-charcoal text-4xl md:text-5xl leading-none mb-3">
-								$15 Steam game
+								{prize.title}
 							</h2>
 							<p className="text-charcoal/50 text-sm leading-relaxed mb-7 max-w-xs">
-								Ship a twisted arcade game and pick any game on Steam up to $15 — fully on us.
+								{prize.description}
 							</p>
 							<ul className="flex flex-col gap-2.5 text-charcoal/60 text-sm">
 								{[
@@ -164,7 +201,7 @@ function PrizeCard() {
 						<div className="shrink-0">
 							<Image
 								src="/steam-cards-stack.png"
-								alt="$15 Steam Gift Card"
+								alt={`${prize.amount} Steam Gift Card`}
 								width={220}
 								height={220}
 								className="w-44 md:w-52 h-auto drop-shadow-xl"
