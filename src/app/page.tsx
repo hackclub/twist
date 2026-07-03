@@ -148,63 +148,84 @@ function PrizeCard() {
 	return (
 		<section className="container relative z-10 mx-auto px-4 py-20 md:py-28" id="prize">
 			<div className="mx-auto max-w-3xl">
-				<div
-					className="rounded-3xl border border-charcoal/[0.08] bg-lemon-100 overflow-hidden"
-					style={{ boxShadow: "0 4px 32px rgba(30,41,59,0.06)" }}
-				>
-					{/* Top strip */}
-					<div className="flex items-center justify-between px-8 pt-8 pb-0">
-						<span className="text-charcoal/35 text-[11px] font-semibold uppercase tracking-[0.18em]">
-							Prize
-						</span>
-						<div className="flex items-center gap-2">
-							{prizes.map((p, i) => (
-								<button
-									key={p.hours}
-									type="button"
-									onClick={() => setActiveIndex(i)}
-									className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-widest transition-colors ${
-										i === activeIndex
-											? "border-charcoal/20 bg-charcoal text-lemon-100"
-											: "border-charcoal/10 bg-white/60 text-charcoal/45 hover:bg-white/90"
+				{/* Horizontal card selector */}
+				<div className="mb-3 grid grid-cols-3 gap-3">
+					{prizes.map((p, i) => {
+						const isActive = i === activeIndex;
+						return (
+							<button
+								key={p.hours}
+								type="button"
+								onClick={() => setActiveIndex(i)}
+								className={`rounded-2xl border px-4 py-5 text-left transition-all duration-200 ease-out ${
+									isActive
+										? "border-charcoal/10 bg-lemon-200 shadow-[0_2px_16px_rgba(30,41,59,0.09)]"
+										: "border-charcoal/[0.06] bg-lemon-50/60 hover:border-charcoal/[0.09] hover:bg-lemon-100/60"
+								}`}
+							>
+								<div className="mb-2.5 text-[10px] font-semibold uppercase tracking-widest text-charcoal/40">
+									{p.hours}
+								</div>
+								<div
+									className={`font-fredoka font-bold leading-none transition-all duration-200 ${
+										isActive ? "text-4xl text-charcoal" : "text-3xl text-charcoal/50"
 									}`}
 								>
-									{p.hours}
-								</button>
-							))}
-						</div>
-					</div>
+									{p.amount}
+								</div>
+								<div
+									className={`mt-1.5 text-xs font-medium transition-colors duration-200 ${
+										isActive ? "text-charcoal/55" : "text-charcoal/30"
+									}`}
+								>
+									Steam card
+								</div>
+							</button>
+						);
+					})}
+				</div>
 
-					{/* Body */}
-					<div className="flex flex-col md:flex-row items-center gap-8 p-8">
-						<div className="flex-1 min-w-0">
-							<h2 className="font-bold font-fredoka text-charcoal text-4xl md:text-5xl leading-none mb-3">
+				{/* Detail card */}
+				<div
+					className="overflow-hidden rounded-3xl border border-charcoal/[0.08] bg-lemon-100"
+					style={{ boxShadow: "0 4px 32px rgba(30,41,59,0.06)" }}
+				>
+					<div className="flex items-center justify-between px-8 pt-8 pb-0">
+						<span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal/35">
+							Prize
+						</span>
+						<span className="rounded-full border border-charcoal/10 bg-white/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-charcoal/45">
+							{prize.hours}
+						</span>
+					</div>
+					<div className="flex flex-col items-center gap-8 p-8 md:flex-row">
+						<div className="min-w-0 flex-1">
+							<h2 className="mb-3 font-fredoka text-4xl font-bold leading-none text-charcoal md:text-5xl">
 								{prize.title}
 							</h2>
-							<p className="text-charcoal/50 text-sm leading-relaxed mb-7 max-w-xs">
+							<p className="mb-7 max-w-xs text-sm leading-relaxed text-charcoal/50">
 								{prize.description}
 							</p>
-							<ul className="flex flex-col gap-2.5 text-charcoal/60 text-sm">
+							<ul className="flex flex-col gap-2.5 text-sm text-charcoal/60">
 								{[
 									"Any game on Steam, your choice",
 									"Instant digital delivery, worldwide",
 									"Funded by Hack Club — no strings attached",
 								].map((perk) => (
 									<li className="flex items-center gap-2.5" key={perk}>
-										<span className="text-lime-600 shrink-0">✓</span>
+										<span className="shrink-0 text-lime-600">✓</span>
 										{perk}
 									</li>
 								))}
 							</ul>
 						</div>
-
 						<div className="shrink-0">
 							<Image
-								src="/steam-cards-stack.png"
 								alt={`${prize.amount} Steam Gift Card`}
-								width={220}
+								className="h-auto w-44 drop-shadow-xl md:w-52"
 								height={220}
-								className="w-44 md:w-52 h-auto drop-shadow-xl"
+								src="/steam-cards-stack.png"
+								width={220}
 							/>
 						</div>
 					</div>

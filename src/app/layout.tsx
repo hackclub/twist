@@ -2,6 +2,8 @@ import "~/styles/globals.css";
 
 import type { Metadata } from "next";
 import { Fredoka, Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { TRPCReactProvider } from "~/trpc/react";
 
@@ -30,6 +32,8 @@ export default function RootLayout({
 		<html className={`${fredoka.variable} ${inter.variable}`} lang="en">
 			<body className="bg-[#FFFDF0] font-fredoka text-charcoal antialiased">
 				<TRPCReactProvider>{children}</TRPCReactProvider>
+				<Analytics />
+				<SpeedInsights />
 			</body>
 		</html>
 	);
