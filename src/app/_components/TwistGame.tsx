@@ -39,7 +39,7 @@ interface Ball {
 }
 
 const BASE_SPEED = 5;
-const AI_SPEED = 3.8;
+const AI_SPEED = 2.4;
 const PADDLE_PAD = 18;
 const PADDLE_W = 12;
 const BALL_R = 8;
@@ -81,8 +81,12 @@ export function TwistGame() {
 	const keysRef = useRef(new Set<string>());
 	const mouseYRef = useRef<number | null>(null);
 	const rafRef = useRef(0);
+	const resetRef = useRef(false);
+	const hasStartedRef = useRef(false);
+	const userPausedRef = useRef(false);
 
 	const [modeIndex, setModeIndex] = useState(0);
+	const [gameState, setGameState] = useState<"waiting" | "playing" | "paused">("waiting");
 	const mode = MODES[modeIndex]!;
 
 	useEffect(() => {
@@ -105,6 +109,8 @@ export function TwistGame() {
 		let wind = 0;
 		let windTimer = 0;
 		let lastMode: ModeId = "classic";
+		let aiBlunderY = 0;
+		let aiBlunderFrames = 0;
 
 		const resize = () => {
 			const dpr = window.devicePixelRatio || 1;
@@ -126,6 +132,13 @@ export function TwistGame() {
 
 		const onKeyDown = (e: KeyboardEvent) => {
 			keysRef.current.add(e.key);
+			// Space to pause/resume once started
+			if (e.key === " " && hasStartedRef.current) {
+				e.preventDefault();
+				const next = !userPausedRef.current;
+				userPausedRef.current = next;
+				setGameState(next ? "paused" : "playing");
+			}
 		};
 		const onKeyUp = (e: KeyboardEvent) => {
 			keysRef.current.delete(e.key);
@@ -137,6 +150,10 @@ export function TwistGame() {
 			const rect = canvas.getBoundingClientRect();
 			mouseYRef.current =
 				(e.clientY - rect.top) * (window.devicePixelRatio || 1);
+			if (!hasStartedRef.current) {
+				hasStartedRef.current = true;
+				setGameState("playing");
+			}
 		};
 		const onMouseLeave = () => {
 			mouseYRef.current = null;
@@ -148,150 +165,143 @@ export function TwistGame() {
 			e.preventDefault();
 			const rect = canvas.getBoundingClientRect();
 			const t = e.touches[0];
-			if (t)
+			if (t) {
 				mouseYRef.current =
 					(t.clientY - rect.top) * (window.devicePixelRatio || 1);
+				if (!hasStartedRef.current) {
+					hasStartedRef.current = true;
+					setGameState("playing");
+				}
+			}
 		};
 		canvas.addEventListener("touchmove", onTouchMove, { passive: false });
 
 		function loop() {
 			const currentMode = modeRef.current;
+			const isActive = hasStartedRef.current && !userPausedRef.current;
 			const pH = H * 0.18;
 			const pLeft = PADDLE_PAD;
 			const pRight = W - PADDLE_PAD - PADDLE_W;
 
-			// Reset on mode change
-			if (currentMode !== lastMode) {
+			// Reset on mode change or explicit reset
+			if (currentMode !== lastMode || resetRef.current) {
 				balls = [makeBall(W, H)];
 				wind = 0;
 				windTimer = 0;
 				lastMode = currentMode;
-			}
-
-			// Player paddle from mouse or keyboard
-			if (mouseYRef.current !== null) {
-				playerY = clamp(mouseYRef.current - pH / 2, 0, H - pH);
-			} else {
-				const spd = H * 0.012;
-				const keys = keysRef.current;
-				if (keys.has("w") || keys.has("W") || keys.has("ArrowUp"))
-					playerY = clamp(playerY - spd, 0, H - pH);
-				if (keys.has("s") || keys.has("S") || keys.has("ArrowDown"))
-					playerY = clamp(playerY + spd, 0, H - pH);
-			}
-
-			// Wind update
-			if (currentMode === "wind") {
-				if (--windTimer <= 0) {
-					wind = (Math.random() - 0.5) * 3;
-					windTimer = 90 + Math.floor(Math.random() * 120);
+				if (resetRef.current) {
+					playerScore = 0;
+					aiScore = 0;
+					resetRef.current = false;
 				}
-			} else {
-				wind = 0;
 			}
 
-			// Ball physics & collision
-			const toAdd: Ball[] = [];
-			balls = balls.filter((b) => {
-				if (currentMode === "gravity") b.vy += 0.25;
+			if (isActive) {
+				// Player paddle from mouse or keyboard
+				if (mouseYRef.current !== null) {
+					playerY = clamp(mouseYRef.current - pH / 2, 0, H - pH);
+				} else {
+					const spd = H * 0.012;
+					const keys = keysRef.current;
+					if (keys.has("w") || keys.has("W") || keys.has("ArrowUp"))
+						playerY = clamp(playerY - spd, 0, H - pH);
+					if (keys.has("s") || keys.has("S") || keys.has("ArrowDown"))
+						playerY = clamp(playerY + spd, 0, H - pH);
+				}
 
+				// Wind update
 				if (currentMode === "wind") {
-					b.vx += wind * 0.04;
-					const spd = Math.hypot(b.vx, b.vy);
-					if (spd > BASE_SPEED * 2.2) {
-						b.vx = (b.vx / spd) * BASE_SPEED * 2.2;
-						b.vy = (b.vy / spd) * BASE_SPEED * 2.2;
+					if (--windTimer <= 0) {
+						wind = (Math.random() - 0.5) * 3;
+						windTimer = 90 + Math.floor(Math.random() * 120);
 					}
+				} else {
+					wind = 0;
 				}
 
-				b.x += b.vx;
-				b.y += b.vy;
+				// Ball physics & collision
+				const toAdd: Ball[] = [];
+				balls = balls.filter((b) => {
+					if (currentMode === "gravity") b.vy += 0.25;
 
-				// Wall bounce
-				if (b.y - BALL_R < 0) {
-					b.y = BALL_R;
-					b.vy = Math.abs(b.vy);
-				}
-				if (b.y + BALL_R > H) {
-					b.y = H - BALL_R;
-					b.vy = -Math.abs(b.vy);
-				}
-
-				// Left paddle hit
-				if (
-					b.vx < 0 &&
-					b.x - BALL_R < pLeft + PADDLE_W &&
-					b.x + BALL_R > pLeft &&
-					b.y + BALL_R > playerY &&
-					b.y - BALL_R < playerY + pH
-				) {
-					const rel = (b.y - playerY) / pH - 0.5;
-					const a = rel * (Math.PI / 3);
-					const spd = Math.max(BASE_SPEED, Math.hypot(b.vx, b.vy) * 1.04);
-					b.vx = Math.abs(spd * Math.cos(a));
-					b.vy = spd * Math.sin(a);
-					b.x = pLeft + PADDLE_W + BALL_R + 1;
-
-					if (currentMode === "split" && balls.length + toAdd.length < 5) {
-						const a2 = a + (Math.random() - 0.5) * 0.8;
-						toAdd.push({
-							x: b.x,
-							y: b.y,
-							vx: Math.abs(spd * Math.cos(a2)),
-							vy: spd * Math.sin(a2),
-						});
+					if (currentMode === "wind") {
+						b.vx += wind * 0.04;
+						const spd = Math.hypot(b.vx, b.vy);
+						if (spd > BASE_SPEED * 2.2) {
+							b.vx = (b.vx / spd) * BASE_SPEED * 2.2;
+							b.vy = (b.vy / spd) * BASE_SPEED * 2.2;
+						}
 					}
-				}
 
-				// Right paddle hit
-				if (
-					b.vx > 0 &&
-					b.x + BALL_R > pRight &&
-					b.x - BALL_R < pRight + PADDLE_W &&
-					b.y + BALL_R > aiY &&
-					b.y - BALL_R < aiY + pH
-				) {
-					const rel = (b.y - aiY) / pH - 0.5;
-					const a = rel * (Math.PI / 3);
-					const spd = Math.max(BASE_SPEED, Math.hypot(b.vx, b.vy) * 1.04);
-					b.vx = -Math.abs(spd * Math.cos(a));
-					b.vy = spd * Math.sin(a);
-					b.x = pRight - BALL_R - 1;
+					b.x += b.vx;
+					b.y += b.vy;
 
-					if (currentMode === "split" && balls.length + toAdd.length < 5) {
-						const a2 = a + (Math.random() - 0.5) * 0.8;
-						toAdd.push({
-							x: b.x,
-							y: b.y,
-							vx: -Math.abs(spd * Math.cos(a2)),
-							vy: spd * Math.sin(a2),
-						});
+					if (b.y - BALL_R < 0) { b.y = BALL_R; b.vy = Math.abs(b.vy); }
+					if (b.y + BALL_R > H) { b.y = H - BALL_R; b.vy = -Math.abs(b.vy); }
+
+					// Left paddle hit
+					if (
+						b.vx < 0 &&
+						b.x - BALL_R < pLeft + PADDLE_W &&
+						b.x + BALL_R > pLeft &&
+						b.y + BALL_R > playerY &&
+						b.y - BALL_R < playerY + pH
+					) {
+						const rel = (b.y - playerY) / pH - 0.5;
+						const a = rel * (Math.PI / 3);
+						const spd = Math.max(BASE_SPEED, Math.hypot(b.vx, b.vy) * 1.04);
+						b.vx = Math.abs(spd * Math.cos(a));
+						b.vy = spd * Math.sin(a);
+						b.x = pLeft + PADDLE_W + BALL_R + 1;
+						if (currentMode === "split" && balls.length + toAdd.length < 5) {
+							const a2 = a + (Math.random() - 0.5) * 0.8;
+							toAdd.push({ x: b.x, y: b.y, vx: Math.abs(spd * Math.cos(a2)), vy: spd * Math.sin(a2) });
+						}
 					}
-				}
 
-				// Out of bounds
-				if (b.x + BALL_R < 0) {
-					aiScore++;
-					return false;
-				}
-				if (b.x - BALL_R > W) {
-					playerScore++;
-					return false;
-				}
-				return true;
-			});
+					// Right paddle hit
+					if (
+						b.vx > 0 &&
+						b.x + BALL_R > pRight &&
+						b.x - BALL_R < pRight + PADDLE_W &&
+						b.y + BALL_R > aiY &&
+						b.y - BALL_R < aiY + pH
+					) {
+						const rel = (b.y - aiY) / pH - 0.5;
+						const a = rel * (Math.PI / 3);
+						const spd = Math.max(BASE_SPEED, Math.hypot(b.vx, b.vy) * 1.04);
+						b.vx = -Math.abs(spd * Math.cos(a));
+						b.vy = spd * Math.sin(a);
+						b.x = pRight - BALL_R - 1;
+						if (currentMode === "split" && balls.length + toAdd.length < 5) {
+							const a2 = a + (Math.random() - 0.5) * 0.8;
+							toAdd.push({ x: b.x, y: b.y, vx: -Math.abs(spd * Math.cos(a2)), vy: spd * Math.sin(a2) });
+						}
+					}
 
-			balls.push(...toAdd);
-			if (balls.length === 0) balls = [makeBall(W, H)];
+					if (b.x + BALL_R < 0) { aiScore++; return false; }
+					if (b.x - BALL_R > W) { playerScore++; return false; }
+					return true;
+				});
 
-			// AI tracks ball closest to its paddle
-			const target = balls.reduce((best, b) =>
-				Math.abs(b.x - pRight) < Math.abs(best.x - pRight) ? b : best,
-			);
-			const aiCenter = aiY + pH / 2;
-			if (aiCenter < target.y - 4) aiY = clamp(aiY + AI_SPEED, 0, H - pH);
-			else if (aiCenter > target.y + 4)
-				aiY = clamp(aiY - AI_SPEED, 0, H - pH);
+				balls.push(...toAdd);
+				if (balls.length === 0) balls = [makeBall(W, H)];
+
+				// AI tracks ball closest to its paddle, occasionally blundering
+				const target = balls.reduce((best, b) =>
+					Math.abs(b.x - pRight) < Math.abs(best.x - pRight) ? b : best,
+				);
+				// Trigger a blunder when ball is heading toward AI and we're not already mid-blunder
+				if (aiBlunderFrames <= 0 && target.vx > 0 && Math.random() < 0.008) {
+					aiBlunderY = Math.random() < 0.5 ? H * 0.1 : H * 0.85;
+					aiBlunderFrames = 45 + Math.floor(Math.random() * 30);
+				}
+				const aiTargetY = aiBlunderFrames > 0 ? aiBlunderY : target.y;
+				if (aiBlunderFrames > 0) aiBlunderFrames--;
+				const aiCenter = aiY + pH / 2;
+				if (aiCenter < aiTargetY - 10) aiY = clamp(aiY + AI_SPEED, 0, H - pH);
+				else if (aiCenter > aiTargetY + 10) aiY = clamp(aiY - AI_SPEED, 0, H - pH);
+			}
 
 			// ── Draw ────────────────────────────────────────────────────────
 			const ballColor = {
@@ -375,6 +385,29 @@ export function TwistGame() {
 				ctx.shadowBlur = 0;
 			}
 
+			// Overlay: waiting or paused
+			if (!hasStartedRef.current || userPausedRef.current) {
+				ctx.fillStyle = "rgba(16,24,39,0.65)";
+				ctx.fillRect(0, 0, W, H);
+
+				const label = !hasStartedRef.current ? "hover to play" : "paused";
+				ctx.font = `bold ${Math.round(H * 0.075)}px "Fredoka One", sans-serif`;
+				ctx.textAlign = "center";
+				ctx.textBaseline = "middle";
+				ctx.fillStyle = "rgba(255,255,255,0.9)";
+				ctx.fillText(label, W / 2, H / 2);
+
+				if (!hasStartedRef.current) {
+					ctx.font = `${Math.round(H * 0.038)}px "Fredoka One", sans-serif`;
+					ctx.fillStyle = "rgba(255,255,255,0.4)";
+					ctx.fillText("move your mouse over the board", W / 2, H / 2 + H * 0.1);
+				} else {
+					ctx.font = `${Math.round(H * 0.038)}px "Fredoka One", sans-serif`;
+					ctx.fillStyle = "rgba(255,255,255,0.4)";
+					ctx.fillText("space or the button below to resume", W / 2, H / 2 + H * 0.1);
+				}
+			}
+
 			rafRef.current = requestAnimationFrame(loop);
 		}
 
@@ -391,15 +424,27 @@ export function TwistGame() {
 		};
 	}, []);
 
+	const togglePause = () => {
+		if (!hasStartedRef.current) return;
+		const next = !userPausedRef.current;
+		userPausedRef.current = next;
+		setGameState(next ? "paused" : "playing");
+	};
+
+	const controlBtnClass =
+		"cartoon-border citrus-hover rounded-full px-4 py-2 font-bold font-fredoka text-sm transition-transform active:scale-95 bg-white text-charcoal/70 hover:bg-lemon-100";
+
 	return (
 		<div className="cartoon-border cartoon-shadow-lg mx-auto w-full max-w-3xl rounded-2xl bg-charcoal p-3">
-			<div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#101827]" style={{ border: "3px solid #fff176" }}>
+			<div
+				className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#101827]"
+				style={{ border: "3px solid #fff176" }}
+			>
 				<canvas
 					ref={canvasRef}
 					className="absolute inset-0 h-full w-full"
 					style={{ cursor: "none", touchAction: "none" }}
 				/>
-				{/* HTML overlays (don't interfere with canvas input) */}
 				<div className="pointer-events-none absolute top-4 left-4">
 					<span className="rounded-md bg-white/10 px-3 py-1 font-bold font-fredoka text-white text-sm">
 						{mode.label}
@@ -410,22 +455,42 @@ export function TwistGame() {
 				</div>
 			</div>
 
-			<div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-				{MODES.map((item, index) => (
+			<div className="mt-4 flex flex-col gap-2">
+				<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+					{MODES.map((item, index) => (
+						<button
+							className={`citrus-hover cartoon-border rounded-full px-4 py-2 font-bold font-fredoka text-sm transition-transform active:scale-95 ${
+								index === modeIndex
+									? "text-charcoal"
+									: "bg-white text-charcoal/70 hover:bg-lemon-100"
+							}`}
+							key={item.id}
+							onClick={() => setModeIndex(index)}
+							style={index === modeIndex ? { backgroundColor: item.color } : undefined}
+							type="button"
+						>
+							{item.label}
+						</button>
+					))}
+				</div>
+
+				<div className="flex gap-2">
 					<button
-						className={`citrus-hover cartoon-border rounded-full px-4 py-2 font-bold font-fredoka text-sm transition-transform active:scale-95 ${
-							index === modeIndex
-								? "text-charcoal"
-								: "bg-white text-charcoal/70 hover:bg-lemon-100"
-						}`}
-						key={item.id}
-						onClick={() => setModeIndex(index)}
-						style={index === modeIndex ? { backgroundColor: item.color } : undefined}
 						type="button"
+						onClick={togglePause}
+						disabled={gameState === "waiting"}
+						className={`${controlBtnClass} flex-1 disabled:opacity-40 disabled:cursor-not-allowed`}
 					>
-						{item.label}
+						{gameState === "paused" ? "resume" : "pause"}
 					</button>
-				))}
+					<button
+						type="button"
+						onClick={() => { resetRef.current = true; }}
+						className={`${controlBtnClass} flex-1`}
+					>
+						reset
+					</button>
+				</div>
 			</div>
 		</div>
 	);

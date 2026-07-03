@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ClickLemons } from "~/app/_components/ClickLemons";
 import { FloatingElements } from "~/app/_components/FloatingElements";
 import { TwistGame } from "~/app/_components/TwistGame";
@@ -25,12 +25,12 @@ const DrawnLemon = ({ size = 52 }: { size?: number }) => (
 );
 
 const HERO_LEMONS = [
-	{ id: "hl1", pos: { top: "3%", left: "2%" },       size: 46, rotate: 12,  delay: 0.08, drift: 3.8 },
-	{ id: "hl2", pos: { bottom: "5%", left: "3%" },    size: 54, rotate: -20, delay: 0.22, drift: 4.5 },
-	{ id: "hl3", pos: { bottom: "4%", right: "4%" },   size: 46, rotate: 22,  delay: 0.38, drift: 3.2 },
-	{ id: "hl4", pos: { top: "4%", left: "45%" },      size: 32, rotate: -8,  delay: 0.16, drift: 3.5, mdOnly: true },
-	{ id: "hl5", pos: { top: "62%", left: "2%" },      size: 40, rotate: 34,  delay: 0.3,  drift: 4.2, mdOnly: true },
-	{ id: "hl6", pos: { bottom: "14%", right: "7%" },  size: 36, rotate: -14, delay: 0.48, drift: 5.0, mdOnly: true },
+	{ id: "hl1", pos: { top: "3%", left: "2%" }, size: 46, rotate: 12, delay: 0.08, drift: 3.8 },
+	{ id: "hl2", pos: { bottom: "5%", left: "3%" }, size: 54, rotate: -20, delay: 0.22, drift: 4.5 },
+	{ id: "hl3", pos: { bottom: "4%", right: "4%" }, size: 46, rotate: 22, delay: 0.38, drift: 3.2 },
+	{ id: "hl4", pos: { top: "4%", left: "45%" }, size: 32, rotate: -8, delay: 0.16, drift: 3.5, mdOnly: true },
+	{ id: "hl5", pos: { top: "62%", left: "2%" }, size: 40, rotate: 34, delay: 0.3, drift: 4.2, mdOnly: true },
+	{ id: "hl6", pos: { bottom: "14%", right: "7%" }, size: 36, rotate: -14, delay: 0.48, drift: 5.0, mdOnly: true },
 ];
 
 function HeroDecoLemons() {
@@ -124,20 +124,20 @@ const prizes = [
 	{
 		hours: "1 hour",
 		amount: "$5",
-		title: "$5 Steam game",
-		description: "Ship a twisted arcade game in just 1 hour and pick any game on Steam up to $5 — fully on us.",
+		title: "$5 Steam Gift Card",
+		description: "Ship a twisted arcade game in just 1 hour and pick any game on Steam up to $5. Fully on us and for free!",
 	},
 	{
 		hours: "3 hours",
 		amount: "$15",
-		title: "$15 Steam game",
-		description: "Ship a twisted arcade game and pick any game on Steam up to $15 — fully on us.",
+		title: "$15 Steam Gift Card",
+		description: "Ship a twisted arcade game and pick any game on Steam up to $15. Fully on us and for free!",
 	},
 	{
 		hours: "10 hours",
 		amount: "$50",
-		title: "$50 Steam game",
-		description: "Go all-in for 10 hours and pick any game on Steam up to $50 — fully on us.",
+		title: "$50 Steam Gift Card",
+		description: "Go all-in for 10 hours and pick any game on Steam up to $50. Fully on us and for free!",
 	},
 ];
 
@@ -157,26 +157,23 @@ function PrizeCard() {
 								key={p.hours}
 								type="button"
 								onClick={() => setActiveIndex(i)}
-								className={`rounded-2xl border px-4 py-5 text-left transition-all duration-200 ease-out ${
-									isActive
-										? "border-charcoal/10 bg-lemon-200 shadow-[0_2px_16px_rgba(30,41,59,0.09)]"
-										: "border-charcoal/[0.06] bg-lemon-50/60 hover:border-charcoal/[0.09] hover:bg-lemon-100/60"
-								}`}
+								className={`rounded-2xl border px-4 py-5 text-left transition-all duration-200 ease-out ${isActive
+									? "border-charcoal/10 bg-lemon-200 shadow-[0_2px_16px_rgba(30,41,59,0.09)]"
+									: "border-charcoal/[0.06] bg-lemon-50/60 hover:border-charcoal/[0.09] hover:bg-lemon-100/60"
+									}`}
 							>
 								<div className="mb-2.5 text-[10px] font-semibold uppercase tracking-widest text-charcoal/40">
 									{p.hours}
 								</div>
 								<div
-									className={`font-fredoka font-bold leading-none transition-all duration-200 ${
-										isActive ? "text-4xl text-charcoal" : "text-3xl text-charcoal/50"
-									}`}
+									className={`font-fredoka font-bold leading-none transition-all duration-200 ${isActive ? "text-4xl text-charcoal" : "text-3xl text-charcoal/50"
+										}`}
 								>
 									{p.amount}
 								</div>
 								<div
-									className={`mt-1.5 text-xs font-medium transition-colors duration-200 ${
-										isActive ? "text-charcoal/55" : "text-charcoal/30"
-									}`}
+									className={`mt-1.5 text-xs font-medium transition-colors duration-200 ${isActive ? "text-charcoal/55" : "text-charcoal/30"
+										}`}
 								>
 									Steam card
 								</div>
@@ -257,6 +254,181 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 				style={{ overflow: "hidden" }}
 			>
 				{answer}
+			</div>
+		</div>
+	);
+}
+
+// $50 first, then $15, then $5; durations = ms each shows before sliding away
+const TICKER_TIERS = ["$50", "$15", "$5"] as const;
+const TICKER_DURATIONS = [3800, 2400, 2400];
+
+function PriceTicker() {
+	const tiers = TICKER_TIERS;
+	const items = [...tiers, tiers[0]!];
+	const n = items.length;
+	const [idx, setIdx] = useState(0);
+	const [animated, setAnimated] = useState(true);
+	const [measuredWidths, setMeasuredWidths] = useState<number[]>([]);
+	const sizerRefs = useRef<(HTMLSpanElement | null)[]>([null, null, null]);
+	const lockRef = useRef(false);
+
+	useEffect(() => {
+		const measure = () => {
+			const w = sizerRefs.current.map(el => el?.offsetWidth ?? 0);
+			if (w.some(x => x > 0)) setMeasuredWidths(w);
+		};
+		measure();
+		window.addEventListener("resize", measure);
+		return () => window.removeEventListener("resize", measure);
+	}, []);
+
+	useEffect(() => {
+		let slideTimer: ReturnType<typeof setTimeout>;
+		let resetTimer: ReturnType<typeof setTimeout>;
+
+		const schedule = (currentIdx: number) => {
+			slideTimer = setTimeout(() => {
+				if (lockRef.current) return;
+				const next = currentIdx + 1;
+				if (next === tiers.length) {
+					lockRef.current = true;
+					setIdx(next);
+					resetTimer = setTimeout(() => {
+						setAnimated(false);
+						setIdx(0);
+						requestAnimationFrame(() =>
+							requestAnimationFrame(() => {
+								setAnimated(true);
+								lockRef.current = false;
+								schedule(0);
+							})
+						);
+					}, 520);
+				} else {
+					setIdx(next);
+					schedule(next);
+				}
+			}, TICKER_DURATIONS[currentIdx % tiers.length]!);
+		};
+
+		schedule(0);
+		return () => {
+			clearTimeout(slideTimer);
+			clearTimeout(resetTimer);
+		};
+	}, []);
+
+	const easing = "0.5s cubic-bezier(0.22, 1, 0.36, 1)";
+	const visibleIdx = idx % tiers.length;
+	const cardW = measuredWidths[visibleIdx] ? `${measuredWidths[visibleIdx]}px` : undefined;
+
+	return (
+		<>
+			{/* Invisible sizers — sit in the h1's font context to get real rendered widths */}
+			<span
+				aria-hidden="true"
+				style={{
+					position: "absolute",
+					visibility: "hidden",
+					pointerEvents: "none",
+					fontWeight: 900,
+					whiteSpace: "nowrap",
+				}}
+			>
+				{tiers.map((price, i) => (
+					<span key={price} ref={el => { sizerRefs.current[i] = el; }}>
+						{price}
+					</span>
+				))}
+			</span>
+
+			<span
+				style={{
+					display: "inline-block",
+					overflow: "hidden",
+					boxSizing: "content-box",
+					height: "1.0em",
+					width: cardW,
+					verticalAlign: "middle",
+					background: "#FFE566",
+					border: "2px solid #1E293B",
+					borderRadius: "0.15em",
+					padding: "0 0.18em",
+					boxShadow: "2px 2px 0 #1E293B, 5px 5px 0 rgba(255,230,50,0.55), 7px 7px 0 rgba(30,41,59,0.2)",
+					transform: "rotate(-4deg)",
+					marginRight: "0.12em",
+					transition: animated ? `width ${easing}` : "none",
+				}}
+			>
+				<span
+					style={{
+						display: "flex",
+						flexDirection: "column",
+						height: `${n * 1.0}em`,
+						transform: `translateY(-${(idx / n) * 100}%)`,
+						transition: animated ? `transform ${easing}` : "none",
+					}}
+				>
+					{items.map((price, i) => (
+						<span
+							key={i}
+							style={{
+								height: "1.0em",
+								display: "flex",
+								alignItems: "center",
+								flexShrink: 0,
+								color: "#1E293B",
+								fontWeight: 900,
+								whiteSpace: "nowrap",
+							}}
+						>
+							{price}
+						</span>
+					))}
+				</span>
+			</span>
+		</>
+	);
+}
+
+function DeadlineBanner() {
+	// July 6, 2026 09:00 AM EDT (UTC-4)
+	const deadline = new Date("2026-07-06T13:00:00Z");
+	const [localStr, setLocalStr] = useState<string | null>(null);
+
+	useEffect(() => {
+		const fmt = new Intl.DateTimeFormat([], {
+			hour: "numeric",
+			minute: "2-digit",
+			timeZoneName: "short",
+		});
+		const parts = fmt.formatToParts(deadline);
+		const time = parts.filter(p => p.type !== "timeZoneName").map(p => p.value).join("").trim();
+		const tz = parts.find(p => p.type === "timeZoneName")?.value ?? "";
+		// Only show local if it differs from Eastern time
+		const userTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		if (!userTZ.includes("New_York") && !userTZ.includes("Eastern")) {
+			setLocalStr(`${time} ${tz}`);
+		}
+	}, []);
+
+	return (
+		<div className="mt-10 flex justify-center">
+			<div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-charcoal/10 bg-white/70 px-5 py-3 text-center shadow-sm">
+				<span className="text-base">⏰</span>
+				<span className="font-semibold text-charcoal text-sm">
+					Submissions close <span className="text-charcoal font-bold">Monday, July 6th</span> at{" "}
+					<span className="font-bold">9:00 AM EST</span>
+				</span>
+				{localStr && (
+					<>
+						<span className="text-charcoal/25 text-sm hidden sm:inline">·</span>
+						<span className="text-charcoal/50 text-sm">
+							that&apos;s <span className="font-semibold text-charcoal/70">{localStr}</span> your time
+						</span>
+					</>
+				)}
 			</div>
 		</div>
 	);
@@ -355,19 +527,13 @@ export default function Home() {
 							style={{ fontSize: "clamp(2rem, 4.5vw, 3.25rem)", animationDelay: "0.15s" }}
 						>
 							Ship a twisted arcade game.{" "}
-							<span
-								style={{
-									color: "#FFEB3B",
-									WebkitTextStroke: "2px #1E293B",
-									textShadow: "3px 3px 0px #1E293B",
-								}}
-							>
-								Earn a $15 Steam game.
+							<span>
+								Earn a <PriceTicker /> Steam Gift Card.
 							</span>
 						</h1>
 						<p className="animate-summer-rise text-charcoal/55 text-sm md:text-base leading-relaxed max-w-xs" style={{ animationDelay: "0.28s" }}>
-							Take a classic arcade game, inject one weird rule change, host it
-							on the web and earn a $15 Steam gift card to spend on any game you want.
+							Take a classic arcade game, inject one weird rule change, and host it on the web.
+							Earn a $5 gift card for 1 hour, $15 for 3 hours, or even $50 for a full 10-hour build! That's right, all for building cool <i>twisted</i> Arcade Game!
 						</p>
 						<div className="animate-summer-rise flex flex-wrap items-center gap-3" style={{ animationDelay: "0.4s" }}>
 							<a
@@ -435,8 +601,8 @@ export default function Home() {
 							},
 							{
 								num: "03",
-								title: "Get Metal Token",
-								body: "Host your build on GitHub Pages. Once validated, we mail you a custom engraved coin worldwide, for free.",
+								title: "Claim Your Steam Card",
+								body: "Host on GitHub Pages and fill out the submit form. Once validated, we send you a Steam gift card — $5 for 1 hr, $15 for 3 hrs, or $50 for 10 hrs.",
 								accent: "bg-mint-50 border-mint-100",
 							},
 						].map((step) => (
@@ -455,6 +621,7 @@ export default function Home() {
 							</div>
 						))}
 					</div>
+					<DeadlineBanner />
 				</div>
 			</section>
 
@@ -510,7 +677,7 @@ export default function Home() {
 							question="How do I claim my token?"
 						/>
 						<FAQItem
-							answer="Yes! Hack Club is a registered 501(c)(3) nonprofit. All programs, servers, events, shipping, and tokens are completely funded by donations — free for teenagers globally."
+							answer="Yes! Hack Club is a registered 501(c)(3) nonprofit. All programs, servers, events, and Steam gift cards are completely funded by donations — free for teenagers globally."
 							question="Is this really free?"
 						/>
 					</div>
@@ -527,7 +694,7 @@ export default function Home() {
 						Ready to Twist?
 					</h3>
 					<p className="text-charcoal/60 text-sm mb-8">
-						Ship your twisted arcade game and claim your $15 Steam gift card.
+						Ship your twisted arcade game and claim your Steam gift card — up to $50.
 					</p>
 					<a
 						className="inline-block rounded-full border border-charcoal bg-charcoal px-8 py-3 font-bold font-fredoka text-base text-white hover:bg-charcoal/80 transition-all active:scale-95"
