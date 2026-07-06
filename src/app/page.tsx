@@ -393,8 +393,8 @@ function PriceTicker() {
 }
 
 function DeadlineBanner() {
-	// July 6, 2026 09:00 AM EDT (UTC-4)
-	const deadline = new Date("2026-07-06T13:00:00Z");
+	// July 6, 2026 11:59 PM EDT (UTC-4)
+	const deadline = new Date("2026-07-07T03:59:00Z");
 	const [localStr, setLocalStr] = useState<string | null>(null);
 
 	useEffect(() => {
@@ -419,7 +419,7 @@ function DeadlineBanner() {
 				<span className="text-base">⏰</span>
 				<span className="font-semibold text-charcoal text-sm">
 					Submissions close <span className="text-charcoal font-bold">Monday, July 6th</span> at{" "}
-					<span className="font-bold">9:00 AM EST</span>
+					<span className="font-bold">11:59 PM EST</span>
 				</span>
 				{localStr && (
 					<>
